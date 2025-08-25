@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cat Game</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #111;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+    .fish {
+      position: absolute;
+      width: 240px; /* 3x bigger */
+      transition: transform 0.2s;
+      cursor: pointer;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+
+<script>
+const fishImages = [
+  'https://i.ibb.co/60rsfCRb/clipart903239.png',
+  'https://i.ibb.co/BKyHf4SF/clipart903273.png'
+];
+
+const fishList = [];
+
+function spawnFish() {
+  if (fishList.length >= 2) return;
+
+  const fish = document.createElement('img');
+  fish.src = fishImages[Math.floor(Math.random() * fishImages.length)];
+  fish.classList.add('fish');
+
+  const x = Math.random() * (window.innerWidth - 240);
+  const y = Math.random() * (window.innerHeight - 240);
+  fish.style.left = x + 'px';
+  fish.style.top = y + 'px';
+
+  // Random speed between 1 and 4 pixels per tick
+  let speed = 1 + Math.random() * 3;
+  let dx = (Math.random() < 0.5 ? -1 : 1) * speed;
+  let dy = (Math.random() - 0.5) * speed;
+
+  const move = () => {
+    const rect = fish.getBoundingClientRect();
+    let newX = rect.left + dx;
+    let newY = rect.top + dy;
+
+    if (newX < 0 || newX > window.innerWidth - 240) dx *= -1;
+    if (newY < 0 || newY > window.innerHeight - 240) dy *= -1;
+
+    fish.style.left = (rect.left + dx) + 'px';
+    fish.style.top = (rect.top + dy) + 'px';
+  };
+
+  const interval = setInterval(move, 10);
+
+  function removeFish() {
+    clearInterval(interval);
+    fish.remove();
+    const idx = fishList.indexOf(fish);
+    if (idx !== -1) fishList.splice(idx, 1);
+    // Try to spawn a new fish after one is gone
+    setTimeout(spawnFish, 500);
+  }
+
+  fish.addEventListener('touchstart', removeFish);
+  fish.addEventListener('mousedown', removeFish);
+
+  document.body.appendChild(fish);
+  fishList.push(fish);
+}
+
+// Initial spawn
+spawnFish();
+spawnFish();
+</script>
+</body>
+</html>
